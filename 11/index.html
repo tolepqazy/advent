@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru" data-den="11"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Коробка 11 января</title><meta name="robots" content="noindex"><meta name="theme-color" content="#d8142c">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Akrobat;src:url(../o/shrift.woff) format('woff');font-weight:700;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#d8142c;overflow:hidden;font:700 20px/1.25 Akrobat,system-ui,sans-serif;color:#fff}
+canvas#k{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+#t{position:fixed;left:0;right:0;bottom:0;padding:20px 24px calc(20px + env(safe-area-inset-bottom));background:#d8142c;transition:transform .35s ease-out}
+#t.net{transform:translateY(101%)}
+#t p{margin:0;max-width:34ch;font-size:22px}
+#t button{display:none;margin-top:16px;width:100%;min-height:52px;border:0;border-radius:12px;background:#fff;color:#a50d20;font:inherit;cursor:pointer;transition:transform .15s ease-out,background .15s ease-out}
+#t.oshibka button{display:block}
+#t button:hover{background:#ffe9ec}#t button:active{transform:scale(.97)}#t button:focus-visible{outline:3px solid #fff;outline-offset:3px}#t button:disabled{opacity:.6;cursor:default}#t button[aria-busy=true]{cursor:progress}
+@media (prefers-reduced-motion:reduce){#t,#t button{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"}}</script>
+</head><body><canvas id="k"></canvas>
+<div id="t" role="status" aria-live="polite"><p>Открываю камеру…</p><button type="button"></button></div>
+<script type="module" src="../o/ar.js"></script></body></html>

@@ -5,11 +5,11 @@ export const W = 39, H = 52;
 export const C = { red:'#d8142c', deep:'#a50d20', dark:'#6f0716', white:'#ffffff', snow:'#f8d5d9', shade:'#f0b3bb', light:'#ffd23f' };
 
 // снежная шапка точно по рёбрам: верхушка t, левый край l, правый r, доля m
-function shapka(l, t, r, m, d) {
+export function shapka(l, t, r, m, d) {
   const a = [t[0]+(l[0]-t[0])*m, t[1]+(l[1]-t[1])*m], b = [t[0]+(r[0]-t[0])*m, t[1]+(r[1]-t[1])*m], w = b[0]-a[0], q = k => a[1]+(b[1]-a[1])*k;
   return [a, [a[0]+w*.27, q(.27)+d*.35], [a[0]+w*.46, q(.46)-d], [a[0]+w*.7, q(.7)+d*.25], b, t];
 }
-function elka(h, w, seed, a = C.dark, b = C.deep) {  // ёлка из ярусов, верх каждого яруса в снегу
+export function elka(h, w, seed, a = C.dark, b = C.deep) {  // ёлка из ярусов, верх каждого яруса в снегу
   const n = 4, sloi = [{ c: C.dark, p: [[-w*.07,0],[w*.07,0],[w*.07,h*.16],[-w*.07,h*.16]] }];
   for (let i = 0; i < n; i++) {
     const y = h*(.12 + i*.2), t = [0, Math.min(h, y + h*(i===n-1 ? .28 : .36))], k = w/2*(1 - i*.2), s = ((seed*7 + i*5) % 5 - 2)*w*.012;
@@ -19,13 +19,13 @@ function elka(h, w, seed, a = C.dark, b = C.deep) {  // ёлка из ярусо
   }
   return sloi;
 }
-const krug = (x, y, r, n = 40) => Array.from({ length: n }, (_, i) => [x + r*Math.cos(i/n*6.2832), y + r*Math.sin(i/n*6.2832)]);
-const box = (x, y, w, h) => [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+export const krug = (x, y, r, n = 40) => Array.from({ length: n }, (_, i) => [x + r*Math.cos(i/n*6.2832), y + r*Math.sin(i/n*6.2832)]);
+export const box = (x, y, w, h) => [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 
-export function scena(den = '1') {
-  const HD = 33, dom = CIFRY[den[0]].map(c => c.map(([x, y]) => [x*HD, y*HD]));
+export function den1() {
+  const HD = 33, dom = CIFRY['1'].map(c => c.map(([x, y]) => [x*HD, y*HD]));
   const okna = [24.3,19.5,14.7,9.9].flatMap(y => [box(.31,y,1.65,2.7), box(2.56,y,1.65,2.7)]);
-  return [
+  return { el: [
     { id:'gory2', x:0, z:-7, sloi:[
       { c:C.deep, p:[[-19.5,0],[19.5,0],[19.5,8],[13.5,14],[8,8],[3.5,10],[-3.5,16],[-7.5,10],[-12,17],[-16.5,10],[-19.5,12.5]] },
       { c:C.white, p:shapka([-16.5,10],[-12,17],[-7.5,10],.42,1.2) }, { c:C.white, p:shapka([-7.5,10],[-3.5,16],[3.5,10],.38,1.1) },
@@ -36,7 +36,7 @@ export function scena(den = '1') {
     { id:'elka1', x:-15.4, z:2, sloi: elka(12, 6.6, 1, C.deep, C.red) },
     { id:'elka2', x:15.4, z:4, sloi: elka(13.5, 6.8, 2, C.deep, C.red) },
     { id:'elka3', x:-6.2, z:5, sloi: elka(9.5, 5.4, 4, C.deep, C.red) },
-    { id:'dom', x:3, z:11, dom:true, sloi:[
+    { id:'dom', x:3, z:11, dom:true, start:1.15, truba:[6.6,37,11.6], sloi:[
       { c:C.dark, p:box(2.6,HD-1.2,1.9,4) }, { c:C.white, p:box(2.3,HD+2.5,2.5,.9) },
       { c:C.white, p:dom[0], h:dom.slice(1), tol:1.6 },
       ...okna.map(p => ({ c:C.deep, p, okno:true })),
@@ -50,7 +50,7 @@ export function scena(den = '1') {
       { c:C.red, p:[[-1.45,3.9],[1.45,3.9],[1.3,3.2],[.9,3.3],[.7,1.7],[-.2,1.9],[0,3.2],[-1.2,3.3]] },
       { c:C.dark, p:box(-1.7,5.7,3.4,.5) }, { c:C.dark, p:box(-1.05,6.1,2.1,1.7) },
       { c:C.dark, p:krug(-.5,4.95,.18) }, { c:C.dark, p:krug(.5,4.95,.18) }, { c:C.red, p:[[-.1,4.7],[1.1,4.4],[-.1,4.3]] } ] },
-  ];
+  ] };
 }
 // следы от нижнего края к двери
 export const sledy = [[7.4,24.6],[8.4,22.9],[6.9,21.3],[7.7,19.6],[6.1,18],[6.8,16.3],[5,14.7],[5.6,13]];

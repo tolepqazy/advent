@@ -4,8 +4,9 @@ const panel = document.getElementById('t'), txt = panel.querySelector('p'), kn =
 const param = new URLSearchParams(location.search);
 const skazat = s => { panel.className = s ? '' : 'net'; if (s) txt.textContent = s; };
 const oshibka = (s, nadpis, delo) => { txt.textContent = s; kn.textContent = nadpis; kn.disabled = false; kn.removeAttribute('aria-busy'); kn.onclick = () => { kn.disabled = true; kn.setAttribute('aria-busy', 'true'); delo(); }; panel.className = 'oshibka'; };
-const bezKamery = () => { location.search = '?prosmotr'; };
-const { mir, kadr, teni } = sobrat('1');
+const bezKamery = () => { location.search = param.has('den') ? `?prosmotr&den=${den}` : '?prosmotr'; };
+const den = document.documentElement.dataset.den || param.get('den') || '1';
+const { mir, kadr, teni } = sobrat(den);
 
 if (param.has('prosmotr')) prosmotr(); else ar();
 
@@ -27,7 +28,7 @@ async function ar() {
   window.THREE = { ...THREE };
   let metka;
   try {
-    metka = await (await fetch('metka/den-1.json')).json(); metka.imagePath = new URL(metka.imagePath, location.href).href;
+    metka = await (await fetch(new URL(`metka/den-${den}.json`, import.meta.url))).json(); metka.imagePath = new URL(metka.imagePath, import.meta.url).href;
     await new Promise((da, net) => {
       if (window.XR8) return da();
       addEventListener('xrloaded', da, { once: true });
