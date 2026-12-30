@@ -41,65 +41,70 @@ const lampy = (tochki, r = .55) => tochki.map(([x, y]) => ({ c:C.white, p:krug(x
 const holmy = (id, z, c, p) => ({ id, x:0, z, sloi:[{ c, p }] });
 const snegopad = (seed, n, y1 = -9) => Array.from({ length:n }, (_, i) => { const r = k => { const v = Math.sin((i+1)*k*seed)*43758.5453; return v-Math.floor(v); }; return [(r(12.9)-.5)*37, -25+r(78.2)*(25+y1), .25+r(37.7)*.35]; });
 
-// ---------- дни ----------
+// ---------- дни: у каждого свой фокус (само действие — в fokusy.js) ----------
+export const oval = (cx, cz, rx, rz, n = 64, v = .035) => Array.from({ length:n }, (_, i) => { const a = i/n*6.2832, k = 1 + v*Math.sin(3*a+.6) + v*.6*Math.sin(5*a+2); return [cx+rx*k*Math.cos(a), cz+rz*k*Math.sin(a)]; });
+export const OZERO = oval(0, 3.4, 14.6, 17.6);
+export const cifraNaPolu = (c, h, x, z) => CIFRY[c].map(k => k.map(([a, b]) => [x+a*h, z+h/2-b*h]));
+export const ryba = (s = 1) => [[-2.6,0],[-1.6,.95],[0,1.25],[1.5,.7],[2.3,0],[3.8,1.15],[3.4,0],[3.8,-1.15],[2.3,0],[1.5,-.7],[0,-1.25],[-1.6,-.95]].map(([x, y]) => [x*s, y*s]);
+const polosa = (t, w) => t.slice(1).map((b, i) => { const a = t[i], d = Math.hypot(b[0]-a[0], b[1]-a[1]), nx = -(b[1]-a[1])/d*w/2, ny = (b[0]-a[0])/d*w/2; return [[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]]; });
+export const ELKA4 = { x:2.6, z:15.5, h:40, w:26 };
+export const CHETYRE = [[2,31],[2,26.4],[2,21.8],[2,17],[2,12.2],[2,7.8],[-.6,27.2],[-2.7,23.4],[-4.5,20],[-6.2,16.8],[-2.2,17],[5.8,17]].map(([x, y]) => [x*.95, y*.93]);
+export const PROCHIE4 = [[-7.4,9.6],[7.2,10.6],[-2.9,10.8],[5.2,23],[-9.6,6.6],[9.4,6.7]].map(([x, y]) => [x*.95, y*.93]);
+export const SHEST = [[3.6,9],[.5,9.8],[-2.6,7.8],[-4.1,4],[-4.1,0],[-2.5,-3],[.5,-4],[3.4,-2.6],[4.1,.6],[2.5,3.4],[-.4,4.1],[-3,2.8]];
+export const DEVYAT = [[.4,-10.8],[-4.8,-8.2],[-5.2,-2.6],[-.4,.4],[4.8,-2],[5.6,-7.4],[5.4,3.4],[3.8,8.4],[-.8,11.8]];
+export const KOM0 = [-11.5, 15.5];
+export const RAKETY = [...Array(7)].map((_, i) => [-15+i*5, 13.5]).concat([...Array(6)].map((_, i) => [-12.5+i*5, 20.5]));
+const raketa = (c, s = 1) => [{ c:C.shade, p:box(-.16*s,0,.32*s,3.4*s) }, { c, p:box(-1.05*s,2.6*s,2.1*s,4.4*s) }, { c:C.white, p:box(-1.05*s,4.1*s,2.1*s,.9*s) }, { c:c === C.red ? C.white : C.red, p:[[-1.4*s,7*s],[1.4*s,7*s],[0,9.4*s]] }];
 const DNI = {
   1: den1,
-  // каток: двое катаются по льду перед домом
-  2: () => { const led = Array.from({ length:48 }, (_, i) => { const a = i/48*6.2832; return [.5+16.2*Math.cos(a)*(1+.04*Math.sin(3*a)), 17.2+6*Math.sin(a)]; });
-    const krugi = (f, r) => t => { const a = f - t*.75; return { dx:r*13*(Math.cos(a)-Math.cos(f)), dz:r*4*(Math.sin(a)-Math.sin(f)), dy:0, rz:-Math.sin(a)*.16+Math.sin(f)*.16 }; };
-    return { nebo:C.deep, zvezdy:snegopad(1.7, 22), pol:[{ c:'#e58b97', p:led.map(([x, y]) => [.5+(x-.5)*1.03, 17.2+(y-17.2)*1.07]) }, { c:C.white, p:led }, { c:C.shade, p:[[-9,15.6],[5,13.9],[5.1,14.2],[-9,16]] }, { c:C.shade, p:[[-4,20.6],[11,18.4],[11,18.8],[-4,20.9]] }], sledy:[], el:[
-      holmy('gory1', -5, C.dark, [[-19.5,-1],[19.5,-1],[19.5,6],[12,9],[4,6],[-5,10],[-12,6.5],[-19.5,9]]),
-      { id:'e1', x:-16, z:-1, sloi:elka(13,7,1,C.red,C.deep) }, { id:'e2', x:-9.8, z:1, sloi:elka(16,8,2,C.red,C.deep) }, { id:'e3', x:16.4, z:-1, sloi:elka(12,6,4,C.red,C.deep) }, { id:'e4', x:12.6, z:2, sloi:elka(17,8,3,C.red,C.deep) },
-      dom('2', 1.6, 6.5, 28, { truba:3 }),
-      { id:'k1', x:-7, z:16.5, sloi:chelovek(1, C.red, C.dark), dvizh:krugi(2.6,.8) }, { id:'k2', x:7.5, z:19.6, sloi:chelovek(.78, C.dark, C.red), dvizh:krugi(.6,.72) } ] }; },
-  // ёлка с гирляндой, под ней коробки календаря
-  4: () => { const H = 33, W = 18, ogni = [[-5.6,6.5],[-1.9,5.4],[2.2,5.9],[6,7.2],[-4.2,12.6],[-.6,11.8],[3.2,12.6],[-3,18.8],[.5,18.2],[3,19.4],[-1.4,24.4],[1.2,24.9]];
-    const kor = (x, z, s, c, l) => ({ id:'p'+x, x, z, sloi:[{ c, p:box(-s/2,0,s,s) }, { c:l, p:box(-s*.09,0,s*.18,s) }, { c:l, p:box(-s/2,s*.42,s,s*.17) }, { c:l, p:[[0,s],[-s*.32,s*1.32],[-s*.4,s*1.02]] }, { c:l, p:[[0,s],[s*.32,s*1.32],[s*.4,s*1.02]] }] });
-    return { nebo:C.red, zvezdy:snegopad(2.3, 26), zerkalo:true, sledy:[], el:[
-      holmy('gory1', -4, C.deep, [[-19.5,-1],[19.5,-1],[19.5,9],[11,12],[3,8.5],[-6,11],[-13,14],[-19.5,12]]),
-      dom('4', -9.3, 8, 28, { truba:3.4 }),
-      { id:'elka', x:9.3, z:16, sloi:[...elka(H,W,5,C.dark,C.red), ...lampy(ogni, .62), { c:C.white, p:luch(0, H+.6, 2.9, 1.25, 5), okno:true }] },
-      kor(-2.6, 19.5, 4.6, C.red, C.white), kor(2.6, 21.5, 3.6, C.dark, C.white), kor(15.6, 21, 4, C.red, C.white),
-      { id:'c', x:-10.5, z:20.5, sloi:chelovek(1.05, C.deep, C.red) } ] }; },
-  // ночь: звезда поднимается над домом
-  6: () => ({ nebo:C.dark, zvezdy:snegopad(3.1, 40, -4), pol:[], sledy:[[-12,24],[-10.6,22.6],[-11.2,21],[-9.6,19.8]], el:[
-      { id:'zvezda', x:-10.5, z:-5, sloi:[{ c:C.white, p:luch(0,14,6,1.5,4), okno:true }, { c:C.white, p:luch(0,14,3.4,1.2,4,Math.PI/4), okno:true }], dvizh:t => ({ dy:18*(1-Math.exp(-t*.9)), rz:Math.sin(t*.8)*.12, s:1+.09*Math.sin(t*2.4) }), piv:[0,14] },
-      holmy('gory1', 0, C.deep, [[-19.5,-1],[19.5,-1],[19.5,9],[13,6.5],[5,7],[-3,3.5],[-11,5],[-19.5,3]]),
-      dom('6', 7, 12, 31, { truba:2.2, tc:C.red }),
-      { id:'e1', x:-15.8, z:9, sloi:elka(11,6,2,C.red,C.deep) }, { id:'e2', x:16.6, z:19, sloi:elka(12,5.8,5,C.red,C.deep) },
-      { id:'c1', x:-8, z:18, sloi:chelovek(1.15, C.red, C.dark) }, { id:'c2', x:-3.6, z:19, sloi:chelovek(.8, C.deep, C.red) } ] }),
-  // горка: санки съезжают по склону
-  9: () => { const verh = [[-19.5,17.5],[-15,17.2],[-11,15.4],[-5,10.2],[1,5.6],[7,2.9],[13,1.9],[19.5,1.6]];
-    const f = x => { let i = 1; while (i < verh.length-1 && verh[i][0] < x) i++; const [a, b] = [verh[i-1], verh[i]]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); }, x0 = -14, fy = f(x0);
-    const ugol = x => Math.atan2(f(x+1.5)-f(x-1.5), 3);
-    const sani = (x, y) => [{ c:C.dark, p:sdvig([[-2.6,.0],[2.4,.0],[3.2,.9],[2.9,1.1],[2.2,.4],[-2.6,.4]], x, y) }, { c:C.dark, p:sdvig(box(-2.4,.9,4.4,.6), x, y) }, ...chelovek(.72, C.red, C.dark, y+1.2, x-.3)];
-    return { nebo:C.red, zvezdy:snegopad(4.7, 20), pol:[], sledy:[], el:[
-      holmy('gory2', -3.5, C.deep, [[-19.5,-1],[19.5,-1],[19.5,12],[14,16],[8,9],[1,14],[-6,8],[-13,12],[-19.5,9]]),
-      dom('9', 9.6, 5, 28, { truba:-1.5 }),
-      { id:'e0', x:-17, z:4.6, sloi:elka(13,6,3,C.dark,C.deep) },
-      { id:'gorka', kraj:true, x:0, z:16, sloi:[{ c:C.white, p:[[-19.5,0],[19.5,0],...[...verh].reverse()] }, { c:C.shade, p:[[-19.5,0],[12,0],[4,1.6],[-4,5],[-12,9.4],[-19.5,11]] }] },
-      { id:'sani', x:x0, z:17, sloi:sani(0, fy), piv:[0,fy], nakl:ugol(x0), dvizh:t => { const p = t%5.2, k = p < 2 ? (p/2)**2 : p < 2.8 ? 1 : p < 4.8 ? 1-(p-2.8)/2 : 0, x = x0+k*28; return { dx:x-x0, dy:f(x)-fy, rz:ugol(x)-ugol(x0) }; } },
-      { id:'e5', x:-13.8, z:24.2, sloi:elka(9.5,6,6,C.dark,C.deep) }, { id:'c', x:14.6, z:23, sloi:chelovek(.95, C.deep, C.red) } ] }; },
-  // гости: два дома, между ними гирлянда, посередине чайник и чашки
-  11: () => { const prov = x => 21.5 + (x*x)*.1 - 1.2, nit = Array.from({ length:13 }, (_, i) => -6.7+i*13.4/12), L = nit.map(x => [x, prov(x)]);
-    return { nebo:C.deep, zvezdy:snegopad(5.9, 26), pol:[], sledy:[], el:[
-      holmy('gory1', -3, C.dark, [[-19.5,-1],[19.5,-1],[19.5,7],[13,10],[5,7],[-2,12],[-9,8],[-19.5,11]]),
-      { id:'e1', x:-1.1, z:4, sloi:elka(10,5.6,4,C.red,C.deep) },
-      dom('1', -12.6, 11, 30, { truba:2.2, start:.9 }), dom('1', 11, 11, 30, { truba:2.2, start:1.1 }),
-      { id:'girlyanda', x:-1.1, z:13.1, start:1.9, sloi:[{ c:C.white, p:[...L, ...[...L].reverse().map(([x, y]) => [x, y+.35])] }, ...lampy(nit.slice(1,-1).filter((_, i) => i%2 === 0).map(x => [x, prov(x)-.7]), .8)] },
-      { id:'c1', x:-6.6, z:20, sloi:chelovek(1.1, C.red, C.dark) }, { id:'c2', x:7.4, z:20, sloi:chelovek(1.1, C.dark, C.red) }, { id:'c3', x:11, z:21.5, sloi:chelovek(.8, C.red, C.deep) },
-      { id:'stol', x:.4, z:21.5, sloi:[{ c:C.deep, p:box(-3.4,0,.6,2.6) }, { c:C.deep, p:box(2.8,0,.6,2.6) }, { c:C.dark, p:box(-4,2.6,8,.7) },
-        { c:C.red, p:[...krug(-.2,4.9,1.65)] }, { c:C.red, p:[[1.1,4.4],[3,5.8],[2.6,6.1],[1,5.4]] }, { c:C.white, p:box(-1,6.3,1.6,.4) }, { c:C.white, p:krug(-.2,7,.38) }, { c:C.white, p:[[-3.5,3.3],[-2.3,3.3],[-2.1,4.4],[-3.7,4.4]] }, { c:C.white, p:[[2.2,3.3],[3.2,3.3],[3.4,4.2],[2,4.2]] }] } ] }; },
-  // салют в ночь на старый Новый год
-  13: () => { const zalp = (id, x, y, r, n, f) => ({ id, x, z:-3, sloi:[{ c:C.red, p:luch(0,y,r,r*.3,n), okno:f%2 === 0 }, { c:C.white, p:luch(0,y,r*.62,r*.2,n,Math.PI/2+Math.PI/n), okno:f%2 === 1 }, { c:C.white, p:krug(0,y,r*.13) }], piv:[0,y],
-      dvizh:t => { const p = ((t+f*.9)%3.2)/3.2, k = Math.min(1, p*3.2); return { dy:14, s:.12+1.35*(1-(1-k)**3)*(p > .8 ? (1-p)/.2 : 1), rz:p*.5 }; } });
-    return { nebo:C.dark, zvezdy:snegopad(6.3, 24, -8), zerkalo:true, pol:[], sledy:[], el:[
-      zalp('s1', -12, 15.5, 6.6, 9, 0), zalp('s2', 1.2, 17.5, 5.2, 8, 1), zalp('s3', 13.2, 14.5, 6.4, 10, 2),
-      holmy('gory1', -1, C.deep, [[-19.5,-1],[19.5,-1],[19.5,5],[12,3.5],[4,6],[-4,3.5],[-12,6],[-19.5,4]]),
-      dom('1', -9.4, 12, 24, { truba:1.6, start:.8, tc:C.red }), dom('3', 4.6, 12, 24, { truba:.4, start:1, tc:C.red }),
-      { id:'e1', x:16.2, z:14.5, sloi:elka(13,6,2,C.red,C.deep) },
-      { id:'c1', x:-11.5, z:21.5, sloi:chelovek(.95, C.red, C.dark) }, { id:'c2', x:-7, z:22.3, sloi:chelovek(1.1, C.dark, C.red) }, { id:'c3', x:-2.8, z:21.8, sloi:chelovek(.75, C.red, C.deep) }, { id:'c4', x:8.5, z:22, sloi:chelovek(1.05, C.deep, C.red) } ] }; },
+  // прорубь: открытка становится окном под лёд
+  2: () => ({ nebo:C.snow, zvezdy:[], sledy:[], rovno:true, zemlya:[[-19.5,-40],[19.5,-40]], polPechat:true, dyra:OZERO, bezSnega:true, fokus:'prorub',
+    pol:[{ c:'#e58b97', p:oval(0,3.4,15.3,18.3) }, { c:C.white, p:OZERO },
+      ...[[[-4,-7],[-9,-11],[-10.5,-10.4]],[[6,-6],[10,-9]],[[-6.5,12],[-10.5,11],[-12,13]],[[7,13],[10.6,16]],[[-5,1],[-10,2.4],[-11.6,.6]],[[6,3],[11,2],[12.4,4]]].flatMap(t => polosa(t, .35)).map(p => ({ c:C.shade, p })),
+      { c:C.dark, p:cifraNaPolu('2', 25, 0, 3)[0] }, { c:C.red, p:ryba(.72).map(([x, y]) => [x-.4, y+13.2]) }, { c:C.shade, p:ryba(.6).map(([x, y]) => [-x+1, y-7.4]) }, { c:C.red, p:ryba(.5).map(([x, y]) => [x*.8+y*.6+.6, -x*.6+y*.8+4.6]) }],
+    el:[ { id:'e1', x:-15.3, z:-13, sloi:elka(12,7,1,C.red,C.deep) }, { id:'e2', x:15.2, z:-12.4, sloi:elka(12.5,7.4,2,C.dark,C.deep) }, { id:'e3', x:-7.4, z:-16.2, sloi:elka(9,5.4,4,C.dark,C.red) }, { id:'e5', x:5.6, z:-16.6, sloi:elka(8.4,5,3,C.red,C.deep) },
+      { id:'konki', x:-14.6, z:23.4, sloi:[[-2.3,0],[1.9,.5]].flatMap(([a, b]) => [{ c:C.dark, p:[[a-1.9,b+.1],[a+2.2,b+.1],[a+2.7,b+.6],[a+2.5,b+.8],[a+2,b+.5],[a-1.9,b+.5]] }, { c:C.dark, p:box(a-1.3,b+.4,.4,1) }, { c:C.dark, p:box(a+1,b+.4,.4,1) }, { c:C.red, p:[[a-1.6,b+1.3],[a+1.9,b+1.3],[a+1.9,b+2.3],[a+.5,b+3.1],[a+.4,b+5.4],[a-1.6,b+5.4]] }, { c:C.white, p:box(a-1.8,b+4.9,2.4,.9) }]) },
+      { id:'udochka', x:14.6, z:22.4, sloi:[{ c:C.dark, p:[[-1,3.4],[-.7,3.1],[-8.8,11.9],[-9.1,12]] }, { c:C.dark, p:box(-9.12,6.5,.16,5.5) }] },
+      { id:'rybak', x:15.4, z:23.6, sloi:chelovek(1.05, C.red, C.dark) } ] }),
+  // голая ёлка: наряжается касаниями
+  4: () => { const E = ELKA4, g = [[-6.6,24.2],[-6.6,17.6],[-11.4,22],[-4.6,22]];
+    return { nebo:C.red, zvezdy:snegopad(2.3, 26), zerkalo:true, sledy:[], bezSnega:true, fokus:'elka',
+      pol:[...polosa(g, .4).map(p => ({ c:C.dark, p })), ...[[-6.6,24],[-6.6,19.8],[-6.6,17.6],[-9,19.8],[-11.4,22],[-9,22],[-4.6,22]].map(([x, z]) => ({ c:C.red, p:krug(x, z, .62, 16) }))],
+      el:[ holmy('gory1', -4, C.deep, [[-19.5,-1],[19.5,-1],[19.5,9],[11,12],[3,8.5],[-6,11],[-13,14],[-19.5,12]]),
+        { id:'e1', x:-16.2, z:0, sloi:elka(11,6,2,C.red,C.dark) }, { id:'e2', x:-11.4, z:3, sloi:elka(8,5,1,C.dark,C.red) },
+        { id:'elka', x:E.x, z:E.z, start:.7, sloi:elka(E.h, E.w, 5, C.dark, '#870a1a').filter((l, i) => i < 1 || i % 2 === 1) },
+        { id:'korobka', x:-13.4, z:15.5, sloi:[{ c:C.dark, p:krug(-2.2,5.1,1.3) }, { c:C.white, p:krug(.4,5.4,1.4) }, { c:C.deep, p:krug(2.6,5,1.2) }, { c:C.red, p:box(-4,0,8,5) }, { c:C.white, p:box(-4,2.1,8,.9) }] },
+        { id:'kot', x:13.8, z:22.6, sloi:[{ c:C.dark, p:[[1.6,.4],[3.6,.6],[4.2,3.4],[3.5,3.5],[3.1,1.4],[1.6,1.4]] }, { c:C.dark, p:[[-2,0],[2,0],[1.7,3],[.9,4.6],[-.9,4.6],[-1.7,3]] }, { c:C.dark, p:krug(0,5.7,1.7) }, { c:C.dark, p:[[-1.6,6.2],[-1.5,8.3],[-.3,7.2]] }, { c:C.dark, p:[[1.6,6.2],[1.5,8.3],[.3,7.2]] }, { c:C.light, p:krug(-.6,5.9,.27,12) }, { c:C.light, p:krug(.6,5.9,.27,12) }, { c:C.red, p:box(-1.2,3.9,2.4,.6) }] } ] }; },
+  // ночь: найти самую яркую звезду
+  6: () => ({ nebo:C.dark, zvezdy:[...SHEST.map(([x, y]) => [x*1.5-5, -12-y*1.15+3, .72]), ...snegopad(3.1, 60, 4)], pol:[], sledy:[], bezSnega:true, noch:.8, fokus:'zvezdy', zemlya:[[-19.5,4],[-9,2.6],[2,4.6],[11,3],[19.5,4.4]], el:[
+      { id:'e1', x:-16, z:12, sloi:elka(8,5,2,C.red,C.deep) }, { id:'e2', x:16.4, z:13, sloi:elka(10,5.6,5,C.red,C.deep) }, { id:'e3', x:12, z:11.5, sloi:elka(6.5,4,3,C.deep,C.red) },
+      { id:'teleskop', x:4.6, z:20, sloi:[{ c:C.dark, p:[[-.3,5],[.3,5],[-2.4,0],[-3,0]] }, { c:C.dark, p:[[-.3,5],[.3,5],[3,0],[2.4,0]] }, { c:C.dark, p:box(-.25,0,.5,5) }, { c:C.red, p:[[-3.4,3.2],[-2.7,2],[5.4,7.4],[4.4,9.1]] }, { c:C.white, p:[[4.4,9.1],[5.4,7.4],[6.2,7.9],[5.2,9.7]] }] },
+      { id:'c1', x:-1.8, z:20.6, sloi:chelovek(1.15, C.red, C.dark) }, { id:'c2', x:-6.6, z:21.6, sloi:chelovek(.82, C.deep, C.red) } ] }),
+  // снежный ком: собрать девять сугробов
+  9: () => ({ nebo:C.snow, zvezdy:[], sledy:[], rovno:true, zemlya:[[-19.5,-40],[19.5,-40]], bezSnega:true, fokus:'kom', pol:[{ c:C.shade, p:oval(0,2.4,17.4,21) }],
+    el:[ { id:'e1', x:-15.6, z:-14, sloi:elka(11,6.6,1,C.dark,C.deep) }, { id:'e2', x:-8.8, z:-15.4, sloi:elka(9.6,6,2,C.red,C.deep) }, { id:'e3', x:9.4, z:-15.2, sloi:elka(10,6,4,C.dark,C.red) }, { id:'e4', x:15.8, z:-13.4, sloi:elka(11.6,6.8,3,C.red,C.deep) }, { id:'e5', x:0, z:-17, sloi:elka(8,5,6,C.dark,C.deep) },
+      ...DEVYAT.map(([x, z], i) => ({ id:'sug'+i, pechat:true, x, z, sloi:[{ c:'#d98792', p:krug(.25,.35,1.95).map(([a, b]) => [a, b*.62]) }, { c:C.white, p:krug(0,.8,1.75).map(([a, b]) => [a, b*.8]) }] })),
+      { id:'kom', pechat:true, x:KOM0[0], z:KOM0[1], sloi:[{ c:'#d98792', p:krug(.4,1,2.3) }, { c:C.white, p:krug(0,1.6,2.1) }] },
+      { id:'c1', x:14.6, z:21.5, sloi:chelovek(1.15, C.red, C.dark) },
+      { id:'sanki', x:-14, z:24, sloi:[{ c:C.dark, p:[[-3,0],[3,0],[4,1.2],[3.6,1.4],[2.8,.5],[-3,.5]] }, { c:C.dark, p:box(-2.2,.4,.4,1.4) }, { c:C.dark, p:box(1.8,.4,.4,1.4) }, { c:C.red, p:box(-3,1.7,6,.8) }] } ] }),
+  // чай: пар складывается в слова
+  11: () => { const chashka = [{ c:C.shade, p:krug(0,.35,3.4).map(([a, b]) => [a, b*.24+.35]) }, { c:C.red, p:[[1.9,1.4],[3.7,1.8],[3.7,3.7],[1.9,4],[1.9,3.3],[3,3.1],[3,2.3],[1.9,2]] }, { c:C.red, p:[[-1.5,.4],[1.5,.4],[2.4,4.6],[-2.4,4.6]] }, { c:C.white, p:[[-2.1,3],[2.1,3],[2.25,3.7],[-2.25,3.7]] }];
+    const odin = h => CIFRY['1'].map(c => c.map(([x, y]) => [x*h, y*h+5.2]))[0];
+    return { nebo:C.red, zvezdy:[], sledy:[], rovno:true, zemlya:[[-19.5,2],[19.5,2]], bezSnega:true, fokus:'chaj', pol:[{ c:C.white, p:oval(0,16,17.6,8.4,64,0) }, { c:C.shade, p:oval(0,16,15.6,7,64,0) }, { c:C.snow, p:oval(0,16,15,6.6,64,0) }],
+      el:[ { id:'goryokno', x:0, z:-3, sloi:[{ c:C.shade, p:box(-13.5,2,27,20.5) }, { c:C.dark, p:box(-12.3,3.4,11.6,17.8) }, { c:C.dark, p:box(.7,3.4,11.6,17.8) }, ...[[-10,17],[-5,19],[-8,12],[-3,14],[-11,8],[4,18],[9,15],[3,11.5],[11,19.4],[7.5,9]].map(([x, y], i) => ({ c:C.white, p:krug(x, y, .3+(i%3)*.12, 12) })),
+          { c:C.deep, p:[[-17.4,1],[-11.4,1],[-12.6,9],[-9.6,22.8],[-17.4,22.8]] }, { c:C.deep, p:[[17.4,1],[11.4,1],[12.6,9],[9.6,22.8],[17.4,22.8]] }] },
+        { id:'par1', pechat:true, x:-4.6, z:12.6, sloi:[{ c:C.white, p:odin(19) }] }, { id:'par2', pechat:true, x:5, z:12.6, sloi:[{ c:C.white, p:odin(19) }] },
+        { id:'ch1', x:-5.2, z:12.6, sloi:chashka }, { id:'ch2', x:4.6, z:12.6, sloi:chashka },
+        { id:'chajnik', x:-.6, z:21.6, sloi:[{ c:C.dark, p:[[3.4,2.6],[7.8,6.6],[7,7.4],[3,5]] }, { c:C.dark, p:[[-3.6,2],[-6.8,3],[-6.8,6.4],[-3.4,6.6],[-3.4,5.6],[-5.8,5.4],[-5.8,3.8],[-3.6,3.1]] }, { c:C.dark, p:krug(0,3.9,4.1).map(([a, b]) => [a, Math.max(0, b)]) }, { c:C.red, p:box(-3.9,3,7.8,1.3) }, { c:C.white, p:box(-2,7.6,4,.6) }, { c:C.white, p:krug(0,8.8,.8) }] },
+        { id:'pech', x:13.4, z:19, sloi:[{ c:C.dark, p:krug(-1.4,1.5,1.5) }, { c:C.deep, p:krug(1.2,1.5,1.5) }, { c:C.red, p:krug(0,3.6,1.5) }, { c:C.white, p:krug(-.4,4,.25,10) }, { c:C.white, p:krug(.5,3.2,.25,10) }] } ] }; },
+  // тринадцать ракет: каждую запускает палец
+  13: () => { const doma = [[-19.5,8],[-16,8],[-16,11],[-13,13.4],[-10,11],[-10,7],[-7,7],[-7,12],[-2,12],[-2,8],[.5,8],[3,10.4],[5.5,8],[5.5,13],[10,13],[10,9],[13,9],[15,11],[17,9],[19.5,9]].reverse();
+    return { nebo:C.dark, zvezdy:snegopad(6.3, 40, -9), pol:[], sledy:[], bezSnega:true, noch:.62, fokus:'salyut', el:[
+      { id:'gorydoma', x:0, z:0, sloi:[{ c:C.deep, p:[[-19.5,-1],[19.5,-1],...doma] }, ...[[-14.4,7],[-12.6,7],[-14.4,3.6],[-5.8,8.6],[-3.8,8.6],[-5.8,5],[2.4,5.6],[7,9.6],[8.8,9.6],[7,6],[8.8,2.6],[14.4,5.4]].map(([x, y]) => ({ c:C.white, p:box(x-.55, y, 1.1, 1.7), okno:true }))] },
+      { id:'c1', x:-15.2, z:6.6, sloi:chelovek(.72, C.red, C.deep) }, { id:'c2', x:-11.6, z:6.8, sloi:chelovek(.62, C.dark, C.red) }, { id:'c3', x:11.4, z:6.6, sloi:chelovek(.72, C.dark, C.red) }, { id:'c4', x:15, z:6.9, sloi:chelovek(.6, C.red, C.deep) },
+      ...RAKETY.map(([x, z], i) => ({ id:'r'+i, x, z, sloi:raketa([C.red, C.dark, C.deep][i%3], .82) })) ] }; },
 };
+export const scenaPoDnyu = d => DNI[d];
 // снежинки на небе не налезают на дома, ёлки и друг на друга
 const doRebra = (x, y, a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy || 1))); return Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy); };
 const chisto = S => { const li = S.el.filter(e => !e.id.startsWith('gory')).flatMap(e => e.sloi.map(l => l.p.map(([x, y]) => [e.x+x, e.z-y])));
